@@ -1,0 +1,19 @@
+[project]
+name = "vlzsombor-building-an-agentic-rag-system-with-langgraph-lp"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi[standard]==0.115.14",
+    "griffelib==2.4.1",
+    "langchain==0.3.30",
+    "langchain-core==0.3.86",
+    "langgraph==0.2.76",
+    "openai>=1.0.0",
+    "pydantic==2.14.4",
+    "pydantic-ai>=0.0.2",
+    "pydantic-ai-slim==2.81.0",
+    "python-dotenv>=1.0.0",
+    "qdrant-client==1.10.1",
+    "sentence-transformers==2.7.0",
+    "uvicorn>=0.22.0,<0.33",
+]
