@@ -2,6 +2,8 @@ import hashlib
 import logging
 import time
 import uuid
+import reprlib
+
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
@@ -38,18 +40,23 @@ def query(body: QueryBody):
             result.get("evaluation_result"),
             result.get("refinement_count", 0),
         )
+        # r = reprlib.Repr(
+        #     maxstring=50, maxlist=10, maxdict=20, maxlevel=6, indent=2
+        # )  # Python 3.12+
         return {
             "answer": result.get("answer", ""),
             "evaluation_result": result.get("evaluation_result"),
             "refinement_count": result.get("refinement_count", 0),
             "latency_ms": latency_ms,
+            "chunk_ids": [c["id"] for c in result["context"]],
         }
     except Exception as exc:
         LOGGER.exception("request_id=%s failed", request_id)
-        raise HTTPException(status_code=500, detail=f"Graph invocation failed: {exc}") from exc
+        raise HTTPException(
+            status_code=500, detail=f"Graph invocation failed: {exc}"
+        ) from exc
 
 
 @app.get("/health")
 def health():
     return {"status": "ok"}
-
