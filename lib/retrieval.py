@@ -21,7 +21,10 @@ from qdrant_client.models import (
     SparseVectorParams,
     VectorParams,
 )
-from sentence_transformers import SentenceTransformer
+
+from lib.embedded_sentence_transformer import SentenceTransformer
+
+# from sentence_transformers import SentenceTransformer
 
 LOGGER = logging.getLogger(__name__)
 
@@ -88,7 +91,9 @@ def ensure_collection(
     )
 
     texts = [str(chunk.get("content", "")) for chunk in chunks]
-    dense_vectors = model.encode(texts, normalize_embeddings=True, show_progress_bar=False)
+    dense_vectors = model.encode(
+        texts, normalize_embeddings=True, show_progress_bar=False
+    )
 
     points: list[PointStruct] = []
     for idx, (chunk, dense_vec) in enumerate(zip(chunks, dense_vectors)):
@@ -129,7 +134,9 @@ def local_retrieve(
 
     scored.sort(key=lambda item: item[1], reverse=True)
     if not scored:
-        scored = [(str(c.get("id", "")), 0.0, str(c.get("content", ""))) for c in chunks]
+        scored = [
+            (str(c.get("id", "")), 0.0, str(c.get("content", ""))) for c in chunks
+        ]
 
     return [
         {"id": chunk_id, "content": content, "score": score}
@@ -161,7 +168,9 @@ def hybrid_retrieve(
     points = getattr(result, "points", result)
     return [
         {
-            "id": str(point.payload.get("chunk_id") or point.payload.get("id") or point.id),
+            "id": str(
+                point.payload.get("chunk_id") or point.payload.get("id") or point.id
+            ),
             "content": str(point.payload.get("content", "")),
             "metadata": point.payload.get("metadata", {}),
             "score": float(point.score),
@@ -209,4 +218,3 @@ def create_retriever(
             return local_retrieve(query, chunks=chunks, k=k)
 
     return retrieve
-
