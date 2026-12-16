@@ -214,7 +214,10 @@ def create_retriever(
                 vocab=vocab,
             )
         except Exception as exc:
-            LOGGER.warning("Hybrid retrieval failed; using local fallback: %s", exc)
+            LOGGER.warning(
+                "Hybrid retrieval failed; using local fallback: %r", exc, exc_info=True
+            )
+            # LOGGER.warning("Hybrid retrieval failed; using local fallback: %s", exc)
             return local_retrieve(query, chunks=chunks, k=k)
 
     return retrieve
